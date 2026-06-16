@@ -5,7 +5,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 -- 1. ROLES TABLE
 -- ========================================================
 CREATE TABLE roles (
-    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name VARCHAR(50) UNIQUE NOT NULL,
 
     -- Audit Tracking
@@ -50,8 +50,9 @@ CREATE INDEX idx_users_active ON users(id) WHERE deleted_at IS NULL;
 -- 3. ACCOUNT_ROLES (Many-to-Many Join Table)
 -- ========================================================
 CREATE TABLE user_roles (
+    id UUID DEFAULT uuid_generate_v4(),
     user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-    role_id INT REFERENCES roles(id) ON DELETE CASCADE,
+    role_id UUID REFERENCES roles(id) ON DELETE CASCADE,
     PRIMARY KEY (user_id, role_id),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     created_by VARCHAR(100) NOT NULL,

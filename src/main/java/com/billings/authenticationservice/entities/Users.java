@@ -19,7 +19,7 @@ import java.util.UUID;
 @ToString
 @SQLDelete(sql = "UPDATE users SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
 @SQLRestriction("deleted_at IS NULL")
-@Table(name = "Users")
+@Table(name = "users")
 public class Users extends Auditable {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -40,5 +40,6 @@ public class Users extends Auditable {
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @Builder.Default
+    @ToString.Exclude
     private Set<UserRole> roles = new HashSet<>();
 }

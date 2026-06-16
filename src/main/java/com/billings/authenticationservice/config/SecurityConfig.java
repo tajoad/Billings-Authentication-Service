@@ -29,7 +29,7 @@ public class SecurityConfig {
 
                 // Explicitly allow Swagger, Webjars, and standard auth APIs
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/**").permitAll()
+                        //.requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers(
                                 "/v3/api-docs",
                                 "/v3/api-docs/**",
@@ -38,7 +38,8 @@ public class SecurityConfig {
                                 "/v3/api-docs.yaml",
                                 "/swagger-resources/**",
                                 "/webjars/**",
-                                "/api/v1/auth/**"
+                                "/api/v1/auth/login**",
+                                "/api/v1/auth/signup**"
                         ).permitAll()
                         // Require authentication for anything else
                         .anyRequest().authenticated()
