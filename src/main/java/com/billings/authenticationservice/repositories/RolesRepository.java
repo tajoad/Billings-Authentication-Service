@@ -11,4 +11,5 @@ import java.util.UUID;
 @Repository
 public interface RolesRepository extends JpaRepository<Roles, UUID> {
     Optional<Roles> findByName (String name);
+    boolean existsByName(String name);
 }

@@ -2,6 +2,7 @@ package com.billings.authenticationservice.config;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,14 +24,14 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class JwtProvider {
 
-    @Value("${app.jwt.secret")
+    @Value("${app.jwt.secret}")
     private  String jwtSecret;
 
     @Value("${app.jwt.expiration-ms}")
     private long jwtExpirationInMs;
 
     private SecretKey getSigningKey(){
-        byte[] keyBytes = this.jwtSecret.getBytes(StandardCharsets.UTF_8);
+        byte[] keyBytes = Decoders.BASE64.decode(this.jwtSecret);
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
@@ -45,10 +46,15 @@ public class JwtProvider {
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toList());
 
+        List<String> authorities = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toList());
+
         // Inject your custom payloads
         customClaims.put("roles", roles);
         customClaims.put("user_type", userType);   // e.g., 'BACKOFFICE' or 'CUSTOMER'
         customClaims.put("user_id", userId); // Unique database primary key
+        customClaims.put("authorities", authorities);
 
         return Jwts.builder()
                 .claims(customClaims) // CRITICAL: Custom claims map goes FIRST
