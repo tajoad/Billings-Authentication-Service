@@ -25,7 +25,7 @@ public class AuthController {
     private final AuthService authService;
 
 
-    @PreAuthorize("hasAuthority('create')")
+   // @PreAuthorize("hasAuthority('create')")
     @PostMapping("signup")
     public ResponseEntity<ApiResponseDto<Void>> signup(@Valid @RequestBody SignupRequestDto requestDto) {
         authService.registerUser(requestDto);

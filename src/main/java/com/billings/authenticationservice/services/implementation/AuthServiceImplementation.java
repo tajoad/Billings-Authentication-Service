@@ -95,10 +95,23 @@ public class AuthServiceImplementation implements AuthService {
             throw new BadCredentialsException("Invalid email or password");
         }
 
-        // Convert domain roles into Spring Security authorities mapping
-        Set<SimpleGrantedAuthority> authorities = user.getRoles().stream()
-                .map(userRole -> new SimpleGrantedAuthority(userRole.getRole().getName()))
-                .collect(Collectors.toSet());
+        Set<SimpleGrantedAuthority> authorities = new java.util.HashSet<>();
+
+        if (user.getRoles() != null) {
+            user.getRoles().forEach(userRole -> {
+                if (userRole.getRole() != null) {
+                    // 1. Add the Role itself
+                    authorities.add(new SimpleGrantedAuthority(userRole.getRole().getName()));
+
+                    // 2. Fetch and add the individual permissions linked to this role
+                    if (userRole.getRole().getPermissions() != null) {
+                        userRole.getRole().getPermissions().forEach(permission -> {
+                            authorities.add(new SimpleGrantedAuthority(permission.getName()));
+                        });
+                    }
+                }
+            });
+        }
 
         UserDetails userDetails = new User(user.getEmail(), user.getPasswordHash(), authorities);
 
