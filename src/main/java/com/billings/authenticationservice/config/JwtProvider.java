@@ -41,27 +41,29 @@ public class JwtProvider {
         Instant now = Instant.now();
         Instant expiresAt = now.plusSeconds(7200);
 
-        // Extract roles from Spring Security authorities list
         List<String> roles = userDetails.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
+                .filter(auth -> auth.startsWith("ROLE_"))
+                .map(auth -> auth.replace("ROLE_", ""))
                 .collect(Collectors.toList());
 
-        List<String> authorities = userDetails.getAuthorities().stream()
+        List<String> permissions = userDetails.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
+                .filter(auth -> !auth.startsWith("ROLE_"))
                 .collect(Collectors.toList());
 
         // Inject your custom payloads
         customClaims.put("roles", roles);
-        customClaims.put("user_type", userType);   // e.g., 'BACKOFFICE' or 'CUSTOMER'
-        customClaims.put("user_id", userId); // Unique database primary key
-        customClaims.put("authorities", authorities);
+        customClaims.put("permissions", permissions);
+        customClaims.put("user_type", userType);
+        customClaims.put("user_id", userId);
 
         return Jwts.builder()
-                .claims(customClaims) // CRITICAL: Custom claims map goes FIRST
-                .subject(userDetails.getUsername()) // "sub" claim (email)
-                .issuedAt(Date.from(now))               // "iat" claim
-                .expiration(Date.from(expiresAt)) // "exp" claim
-                .signWith(getSigningKey(), Jwts.SIG.HS256) // Modern signing syntax
+                .claims(customClaims)
+                .subject(userDetails.getUsername())
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(expiresAt))
+                .signWith(getSigningKey(), Jwts.SIG.HS256)
                 .compact();
     }
 
