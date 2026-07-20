@@ -6,6 +6,8 @@ import com.billings.authenticationservice.dtos.response.ApiResponseDto;
 import com.billings.authenticationservice.dtos.response.AuthResponseDto;
 import com.billings.authenticationservice.dtos.response.RolesResponseDto;
 import com.billings.authenticationservice.entities.*;
+import com.billings.authenticationservice.exceptions.AccountDeactivatedException;
+import com.billings.authenticationservice.exceptions.AuthenticationFailedException;
 import com.billings.authenticationservice.exceptions.InvalidTokenException;
 import com.billings.authenticationservice.exceptions.TokenExpiredException;
 import com.billings.authenticationservice.repositories.*;
@@ -84,15 +86,15 @@ public class AuthServiceImplementation implements AuthService {
     @Override
     public ApiResponseDto<AuthResponseDto> authenticate(LoginRequestDto loginRequestDto) {
         Users user = usersRepository.findByEmail(loginRequestDto.getEmail())
-                .orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
+                .orElseThrow(() -> new AuthenticationFailedException("Invalid email or password"));
 
         if (!user.isActive()) {
-            throw new IllegalStateException("This account has been deactivated");
+            throw new AccountDeactivatedException("This account has been deactivated");
         }
 
         // Verify cleartext password matches encrypted database hash
         if (!passwordEncoder.matches(loginRequestDto.getPassword(), user.getPasswordHash())) {
-            throw new BadCredentialsException("Invalid email or password");
+            throw new AuthenticationFailedException("Invalid email or password");
         }
 
         Set<SimpleGrantedAuthority> authorities = new java.util.HashSet<>();
