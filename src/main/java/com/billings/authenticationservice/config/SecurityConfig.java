@@ -24,12 +24,10 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // Disable CSRF completely for local API/Swagger development
                 .csrf(csrf -> csrf.disable())
 
-                // Explicitly allow Swagger, Webjars, and standard auth APIs
                 .authorizeHttpRequests(auth -> auth
-                        //.requestMatchers("/api/v1/auth/**").permitAll()
+                        // 1. Explicitly permit Swagger UI assets
                         .requestMatchers(
                                 "/v3/api-docs",
                                 "/v3/api-docs/**",
@@ -37,20 +35,31 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/v3/api-docs.yaml",
                                 "/swagger-resources/**",
-                                "/webjars/**",
-                                "/api/v1/auth/login**",
-                                "/api/v1/auth/signup**"
+                                "/webjars/**"
                         ).permitAll()
-                        // Require authentication for anything else
+
+                        // 2. FIX: Exact matching for your endpoints (no trailing asterisks)
+                        .requestMatchers("/api/v1/auth/login", "/api/v1/auth/signup").permitAll()
+
+                        // 3. CRUCIAL: Allow Spring's internal error dispatching route
+                        // Without this, exceptions thrown during filter invocation get swallowed as generic 403s
+                        .requestMatchers("/error").permitAll()
+
                         .anyRequest().authenticated()
                 )
 
-                // Ensure the session is completely stateless
+                // 4. FIX: Ensure authentication filter failures hand over to Spring's handling mechanisms
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            // This routes filter security rejections directly into your controller advice/filters
+                            response.sendError(401, authException.getMessage());
+                        })
+                )
+
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
-                // Mount your custom token filter
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
