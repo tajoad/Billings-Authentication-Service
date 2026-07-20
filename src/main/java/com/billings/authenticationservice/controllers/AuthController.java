@@ -37,7 +37,6 @@ public class AuthController {
 
     @PostMapping("login")
     public ResponseEntity<ApiResponseDto<AuthResponseDto>>  login(@Valid @RequestBody LoginRequestDto requestDto) {
-        System.out.println("LOGIN METHOD CALLED");
         AuthResponseDto authPayload = authService.authenticate(requestDto).getData();
 
         return ResponseEntity.ok(ApiResponseDto.success("Authentication successful", authPayload));
